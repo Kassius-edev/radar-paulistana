@@ -1,6 +1,6 @@
 # Design do Radar Paulistana
 
-A abertura combina manchete de jornal e um indicador oficial. O cabeçalho, a ficha de cobertura e a régua de indicadores mantêm uma sequência editorial. As páginas de consulta usam linhas e campos sem elevação visual.
+A abertura apresenta o nome do portal, o salário mensal previsto do prefeito e os cards dos vereadores. Os cards resumem presenças, projetos, homenagens e pedidos de melhoria no exercício escolhido e levam aos perfis. As páginas de consulta usam linhas e campos sem elevação visual.
 
 | Papel | Decisão |
 | --- | --- |

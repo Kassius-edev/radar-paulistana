@@ -10,7 +10,7 @@ Modo Read na abertura, Operate nos exploradores.
 
 **STORY:** O leitor conhece a cobertura atual, encontra a Câmara e escolhe consultar uma pessoa, proposta ou comunidade.
 
-**FIRST VIEWPORT:** Cabeçalho compacto, manchete em duas linhas à esquerda, indicador com campo verde e grafismo de varredura à direita. O início do panorama segue diretamente após a abertura.
+**FIRST VIEWPORT:** O nome Radar Paulistana abre a página. O campo verde apresenta o salário mensal previsto do prefeito. Os vereadores aparecem na sequência, com indicadores visíveis no próprio card.
 
 **FORM:** seed: none (unavailable). A composição deriva do briefing e das opções de leitura que o conjunto oficial permite.
 

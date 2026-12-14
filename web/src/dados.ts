@@ -143,3 +143,6 @@ export const partidoEm = (p: Vereador, dia: string) => p.partidos.find(f => (!f.
 export const hoje = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Fortaleza' })
 export const atual = (p: Vereador, legislatura: number) => p.ativo && p.mandatos.some(m => m.legislatura === legislatura && m.titular && !m.afastamentoInformado && (!m.inicio || m.inicio <= hoje()) && (!m.fim || m.fim >= hoje()))
 export const situacao = (m?: Mandato) => m ? m.afastamentoInformado ? 'Afastamento informado' : m.titular ? 'Titular' : 'Suplente' : 'Sem mandato informado'
+export const sessaoNoMandato = (s: Sessao, p: Vereador) => s.realizada && p.mandatos.some(m =>
+  m.legislatura === s.legislatura && m.titular && !m.afastamentoInformado && !!m.inicio && s.data >= m.inicio && (!m.fim || s.data <= m.fim))
+export const temPresenca = (s: Sessao, p: Vereador) => s.abertura.includes(p.id) || s.ordem.includes(p.id)

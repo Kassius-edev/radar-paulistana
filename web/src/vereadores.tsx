@@ -1,5 +1,5 @@
 import { Link, useParams } from 'react-router-dom'
-import { atual, combina, dataBR, hoje, nomeProprio, ordenar, partidoEm, periodoFinanceiro, reais, situacao, tituloSessao, useDados, useMetadata, type Materia, type Sessao, type Vereador, type Votacao } from './dados'
+import { atual, combina, dataBR, hoje, nomeProprio, ordenar, partidoEm, periodoFinanceiro, reais, sessaoNoMandato, situacao, tituloSessao, useDados, useMetadata, type Materia, type Sessao, type Vereador, type Votacao } from './dados'
 import { Estado, Filtros, Fonte, LinhaMateria, PageTitle, PessoaCard, Resultados, Retrato, Share, useFiltros } from './ui'
 
 export function Vereadores() {
@@ -55,8 +55,7 @@ export function Perfil() {
   const ano = f.valor('ano')
   const propostas = materias.filter(m => (!ano || String(m.ano) === ano) && m.autores.some(a => idsAutor.has(a)))
   const votos = votacoes.filter(v => (!ano || v.data?.startsWith(ano)) && v.votos.some(([id]) => id === p.id))
-  const elegiveis = sessoes.filter(s => s.realizada && (!ano || s.data.startsWith(ano)) && p.mandatos.some(m =>
-    m.legislatura === s.legislatura && m.titular && !m.afastamentoInformado && !!m.inicio && s.data >= m.inicio && (!m.fim || s.data <= m.fim)))
+  const elegiveis = sessoes.filter(s => (!ano || s.data.startsWith(ano)) && sessaoNoMandato(s, p))
   const presencas = elegiveis.map(s => registroPresenca(p, s, votos))
   const titulos = new Map<string, number>()
   for (const m of propostas) titulos.set(m.tipo, (titulos.get(m.tipo) || 0) + 1)

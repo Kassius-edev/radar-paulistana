@@ -62,13 +62,19 @@ export function Retrato({ foto, nome }: { foto?: string | null; nome: string }) 
     : <div className="portrait placeholder"><UserRound aria-hidden="true" /><span>Foto oficial indisponível</span></div>
 }
 
-export function PessoaCard({ p, referencia, detalhe, atividade }: { p: Vereador; referencia?: string; detalhe?: string; atividade?: number }) {
+export function PessoaCard({ p, referencia, detalhe, indicadores }: {
+  p: Vereador; referencia?: string; detalhe?: string; indicadores?: { label: string; valor: number | null }[]
+}) {
   const nome = nomeProprio(p.nome)
   return <li className="person-card">
     <Link to={`/vereadores/${p.slug}`}>
       <Retrato foto={p.foto} nome={nome} />
       <div className="person-info"><span className="subtle">{[partidoEm(p, referencia || hoje()), detalhe].filter(Boolean).join(' · ') || 'Partido sem informação'}</span>
-        <h3>{nome}</h3><div className="person-end"><span>{atividade === undefined ? 'Ver perfil' : `${numeroBR(atividade)} ${atividade === 1 ? 'matéria' : 'matérias'}`}</span><ArrowUpRight /></div>
+        <h3>{nome}</h3>
+        {indicadores && <dl className="person-stats">{indicadores.map(({ label, valor }) => <div key={label}>
+          <dt>{label}</dt><dd>{valor === null ? 'Sem dados' : numeroBR(valor)}</dd>
+        </div>)}</dl>}
+        <div className="person-end"><span>Ver perfil</span><ArrowUpRight /></div>
       </div>
     </Link>
   </li>
