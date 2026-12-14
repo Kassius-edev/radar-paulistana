@@ -5,7 +5,7 @@ import {
   atual, dataBR, hoje, noExercicio, normalizar, numeroBR, periodoFinanceiro, reais,
   sessaoNoMandato, temPresenca, useDados, useMetadata,
 } from './dados'
-import { BuscaTerritorial, Estado, Fonte, LinhaMateria, PessoaCard, SectionTitle } from './ui'
+import { BuscaTerritorial, Estado, Fonte, LinhaMateria, PessoaCard, Retrato, SectionTitle } from './ui'
 
 function DestaqueFinanceiro() {
   const { dados, erro, tentar } = useDados('financeiro')
@@ -17,8 +17,11 @@ function DestaqueFinanceiro() {
     && (!r.vigenciaFim || r.vigenciaFim >= hojeLocal))
   return <section className="finance-highlight" aria-labelledby="salario-prefeito">
     <div className="finance-heading">
-      <h2 id="salario-prefeito">Salário mensal previsto do prefeito</h2>
-      {prefeito && <p>{prefeito.nome}</p>}
+      {prefeito && <div className="finance-portrait"><Retrato foto={prefeito.foto} nome={prefeito.nome} /></div>}
+      <div>
+        <h2 id="salario-prefeito">Salário mensal previsto do prefeito</h2>
+        {prefeito && <p>{prefeito.nome}</p>}
+      </div>
     </div>
     <div className="finance-figure">
       {salario ? <>
@@ -61,7 +64,7 @@ export function Inicio() {
     <section className="section representatives" aria-label="Vereadores">
       <div className="panel-heading">
         <SectionTitle title="Vereadores" link="/vereadores" label="Todos os vereadores">
-          Em ordem alfabética, com presenças registradas no SAPL.
+          Presenças registradas no SAPL sobre o total de sessões em que cada vereador podia participar.
         </SectionTitle>
         <label>Ano<select value={exercicio} onChange={e => setAno(e.target.value)}>
           {Object.keys(panorama.anos).sort((a, b) => +b - +a).map(a => <option key={a}>{a}</option>)}
@@ -70,9 +73,15 @@ export function Inicio() {
       {pessoas.length ? <ul className="people-grid people-grid-summary">{pessoas.map(p => {
         const idsAutor = new Set(autores.filter(a => a.vereador === p.id).map(a => a.id))
         const propostas = materiasDoAno.filter(m => m.autores.some(id => idsAutor.has(id)))
-        const sessoesComLista = sessoesDoAno.filter(s => (s.abertura.length || s.ordem.length) && sessaoNoMandato(s, p))
+        const sessoesElegiveis = sessoesDoAno.filter(s => sessaoNoMandato(s, p))
+        const presencas = sessoesElegiveis.filter(s => temPresenca(s, p)).length
+        const totalSessoes = sessoesElegiveis.length
+        const temListas = sessoesElegiveis.some(s => s.abertura.length || s.ordem.length)
+        const resumoPresencas = temListas
+          ? `${numeroBR(presencas)} de ${numeroBR(totalSessoes)} ${totalSessoes === 1 ? 'sessão' : 'sessões'}`
+          : totalSessoes ? `Sem registros em ${numeroBR(totalSessoes)} ${totalSessoes === 1 ? 'sessão' : 'sessões'}` : 'Sem sessões elegíveis'
         return <PessoaCard key={p.id} p={p} detalhe="Titular" indicadores={[
-          { label: 'Presenças', valor: sessoesComLista.length ? sessoesComLista.filter(s => temPresenca(s, p)).length : null },
+          { label: 'Presenças', valor: resumoPresencas },
           { label: 'Projetos', valor: propostas.filter(m => m.categoria === 'Projetos legislativos' && normalizar(m.tipo).startsWith('projeto ')).length },
           { label: 'Homenagens', valor: propostas.filter(m => m.categoria === 'Homenagens').length },
           { label: 'Pedidos de melhoria', valor: propostas.filter(m => m.categoria === 'Pedidos de melhorias').length },
