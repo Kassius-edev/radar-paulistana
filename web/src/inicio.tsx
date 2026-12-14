@@ -19,8 +19,8 @@ function DestaqueFinanceiro() {
   if (!anos.length) return null
   return <section className="finance-highlight" aria-labelledby="quanto-prefeito">
     <div className="finance-portrait"><Retrato foto={prefeito.foto} nome={prefeito.nome} /></div>
-    <div className="finance-heading"><h2 id="quanto-prefeito">Quanto o prefeito de Paulistana recebeu?</h2><p>{prefeito.nome}</p>
-      <label>Período<select value={ano} onChange={e => setAno(e.target.value)}><option value="">Desde o início do mandato</option>{anos.map(a => <option key={a}>{a}</option>)}</select></label>
+    <div className="finance-heading"><h2 id="quanto-prefeito">{serie.length ? 'Quanto o prefeito de Paulistana recebeu?' : 'Qual é o subsídio do prefeito de Paulistana?'}</h2><p>{prefeito.nome}</p>
+      <label>Período<select value={ano} onChange={e => setAno(e.target.value)}><option value="">Mandato atual</option>{anos.map(a => <option key={a}>{a}</option>)}</select></label>
     </div>
     <div className="finance-figure">
       {serie.length ? <><strong>{reais(serie.reduce((total,r) => total + r.centavos,0))}</strong><p>Remuneração bruta documentada · {periodoFinanceiro(serie[0])} a {periodoFinanceiro(serie[serie.length - 1])}</p></>

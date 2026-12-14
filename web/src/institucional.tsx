@@ -41,7 +41,7 @@ export function FinanceiroPage() {
   const max = Math.max(0, ...lista.map(r => r.centavos))
   return <div className="wrap page">
     <PageTitle title="Dinheiro público" description="Consulte valores documentados, o período de referência e o significado de cada categoria." />
-    <section className="finance-intro"><div><h2>Quanto o prefeito de Paulistana recebeu?</h2>
+    <section className="finance-intro"><div><h2>{cobertura.remuneracao === 'disponivel' ? 'Pagamentos individuais documentados' : 'Subsídios previstos para 2025–2028'}</h2>
       {cobertura.remuneracao === 'disponivel' ? <p>Consulte as competências disponíveis no filtro abaixo.</p> : <p>O TCE-PI registra os subsídios mensais previstos para prefeito, vice e vereador. A série de pagamentos individuais ainda não foi confirmada.</p>}
       <Fonte href={financeiroOficial}>Consultar a fonte municipal</Fonte></div><Link to="/metodologia#metodo-financeiro" className="text-link">Como os valores são tratados</Link></section>
     <section className="section"><SectionTitle title="Valores documentados">Dotação inicial é o valor autorizado no orçamento. Empenhos, liquidações e pagamentos medem etapas distintas da execução.</SectionTitle>
