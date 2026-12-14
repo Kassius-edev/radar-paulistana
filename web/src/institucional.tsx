@@ -93,7 +93,7 @@ export function Metodologia() {
       <p>Na busca por comunidade, o Radar aplica regras às ementas, usa um dicionário local e identifica menções. Um pedido registrado pode tratar de um trecho ou etapa diferente de outros da mesma localidade.</p>
       <p>Consideramos sessões com início ou fim registrado. Para cada titular, a cobertura usa a legislatura e as datas do mandato. As listas de presença da abertura e da ordem do dia são exibidas separadamente. Sem registro individual, a situação fica em aberto. A rota de afastamentos verificada não existe, e a de justificativas retornou zero registros.</p>
       <p>O placar vem do cadastro da votação. O Radar mostra nomes apenas para votações registradas como nominais e sinaliza, no perfil, votos identificados sem presença nas duas listas da sessão.</p>
-      <div className="actions"><Fonte href={sapl}>Abrir SAPL</Fonte><Fonte href={`${repositorio}/blob/codex/radar-paulistana/docs/auditoria-fontes.md`}>Ler a auditoria técnica</Fonte></div>
+      <div className="actions"><Fonte href={sapl}>Abrir SAPL</Fonte><Fonte href={`${repositorio}/blob/main/docs/auditoria-fontes.md`}>Ler a auditoria técnica</Fonte></div>
     </section>
     <section className="detail-section" id="metodo-financeiro"><h2>Como tratamos os valores financeiros</h2>
       <p>O módulo financeiro distingue dotação, subsídio previsto em lei, valores brutos e líquidos pagos, diárias e demais categorias. As dotações vêm da LOA de 2026. A relação de pagamentos de maio de 2026 fornece um total consolidado do município. O exercício de 2025 inclui encargos patronais da DCA.</p>

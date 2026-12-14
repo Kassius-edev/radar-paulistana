@@ -1,6 +1,6 @@
 # Deploy manual na Vercel
 
-Importe `Kassius-edev/radar-paulistana` como projeto Git. Para publicar a partir da branch padrão e habilitar as atualizações diárias, incorpore primeiro a branch `codex/radar-paulistana` à `main`.
+Importe `Kassius-edev/radar-paulistana` como projeto Git e use a branch padrão `main`. O agendamento de atualização dos dados é executado nessa branch.
 
 | Campo na Vercel | Valor |
 | --- | --- |
@@ -10,7 +10,7 @@ Importe `Kassius-edev/radar-paulistana` como projeto Git. Para publicar a partir
 | Install Command | `npm ci` |
 | Build Command | `npm run build` |
 | Output Directory | `dist` |
-| Production Branch | `main` depois da integração |
+| Production Branch | `main` |
 | Variável opcional `VITE_SITE_URL` | Origem pública completa, por exemplo a URL definitiva atribuída ao projeto, sem caminho |
 
 1. Confirme esses valores na importação e inicie o primeiro deploy.
