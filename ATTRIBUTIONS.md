@@ -1,0 +1,12 @@
+# Atribuições
+
+- [Radar Carpina, de sposito88 e colaboradores](https://github.com/sposito88/radar-carpina), licenciado sob AGPL-3.0. O projeto serviu como referência técnica para separar coleta, normalização, dados estáticos e frontend. A implementação do Radar Paulistana foi escrita para este projeto.
+- [Radar PTlândia, de Gabriel Damasceno](https://radarptlandia.org/), referência de apresentação financeira, linguagem e busca territorial.
+- [The Pudding](https://pudding.cool/), [The Markup](https://themarkup.org/) e [Our World in Data](https://ourworldindata.org/), referências editoriais.
+- Os registros legislativos e as fotografias dos parlamentares são provenientes do [SAPL da Câmara de Paulistana](https://sapl.paulistana.pi.leg.br/). O catálogo `dados/metadados/fotos.json` guarda a URL de cada retrato. Os arquivos WebP foram redimensionados e seus metadados foram descartados. Os retratos de Osvaldo Mamédio da Costa e Rubmário de Lima pertencem ao cadastro parlamentar histórico.
+- O cadastro do Executivo é disponibilizado pela [Prefeitura de Paulistana](https://paulistana.pi.gov.br/). Os documentos financeiros incluem a DCA publicada pela Prefeitura e a LOA de 2026, o relatório de pagamentos e o levantamento de subsídios disponíveis no [TCE-PI](https://www.tcepi.tc.br/). Cada registro financeiro identifica a fonte e sua referência.
+- [React](https://github.com/facebook/react), [React Router](https://github.com/remix-run/react-router) e [Vite](https://github.com/vitejs/vite) usam licença MIT. [TypeScript](https://github.com/microsoft/TypeScript) usa Apache-2.0. [Lucide](https://lucide.dev/license) usa ISC, com ícones derivados do Feather sob MIT. [Pillow](https://github.com/python-pillow/Pillow) usa HPND.
+- [Archivo](https://github.com/google/fonts/tree/main/ofl/archivo), [Archivo Narrow](https://github.com/google/fonts/tree/main/ofl/archivonarrow) e [Oswald](https://github.com/google/fonts/tree/main/ofl/oswald) têm licença SIL Open Font License 1.1. As versões do frontend são distribuídas localmente via Fontsource.
+- O símbolo de radar e as peças de marca foram desenhados para o projeto. A imagem de compartilhamento é uma composição tipográfica da própria marca, produzida localmente.
+
+A licença do código do Radar cobre o código e as peças originais. Os materiais de terceiros mantêm as condições da respectiva origem. As páginas oficiais consultadas não forneciam licença específica para os retratos.

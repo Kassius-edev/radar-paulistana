@@ -1,0 +1,76 @@
+name: Atualizar dados públicos
+
+on:
+  schedule:
+    - cron: "0 8 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dados-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  atualizar:
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Testar os coletores e a validação
+        run: python -m unittest discover -s coleta/tests -v
+      - name: Coletar, processar e validar o SAPL
+        id: legislativo
+        continue-on-error: true
+        run: python -m coleta.atualizar --fonte legislativo
+      - name: Atualizar a série financeira documental
+        id: financeiro
+        continue-on-error: true
+        run: python -m coleta.atualizar --fonte financeiro --conferir-financeiro
+      - name: Registrar tentativas
+        if: always()
+        env:
+          LEGISLATIVO: ${{ steps.legislativo.outcome }}
+          FINANCEIRO: ${{ steps.financeiro.outcome }}
+        run: |
+          {
+            date -u '+Tentativa em %Y-%m-%dT%H:%M:%SZ'
+            echo "- SAPL: $LEGISLATIVO"
+            echo "- Financeiro: $FINANCEIRO"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Validar build com os dados resultantes
+        working-directory: web
+        run: npm ci && npm run build
+      - name: Publicar alterações validadas
+        id: publicar
+        run: |
+          git add web/public/dados web/public/fotos dados/metadados/fotos.json
+          if git diff --cached --quiet; then
+            echo 'mudou=false' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'chore(dados): atualiza fontes oficiais'
+          git push origin "HEAD:$GITHUB_REF_NAME"
+          echo 'mudou=true' >> "$GITHUB_OUTPUT"
+      - name: Acionar deploy apenas se configurado
+        if: steps.publicar.outputs.mudou == 'true'
+        env:
+          VERCEL_DEPLOY_HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+        run: |
+          if [ -n "$VERCEL_DEPLOY_HOOK" ]; then
+            curl --fail --silent --max-time 25 --request POST "$VERCEL_DEPLOY_HOOK" --output /dev/null
+          fi
+      - name: Sinalizar fonte com falha
+        if: steps.legislativo.outcome == 'failure' || steps.financeiro.outcome == 'failure'
+        run: exit 1

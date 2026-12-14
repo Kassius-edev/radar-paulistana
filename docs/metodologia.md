@@ -1,0 +1,21 @@
+# Metodologia
+
+## Matérias e votação
+
+Cada matéria conta uma vez no panorama. A associação pelo cadastro de autores e parlamentar permite mostrar coautorias no perfil. O classificador usa tipo e vocabulário e preserva a ementa original, com supressão de dados privados quando identificados. Ajustes em `coleta/config/correcoes.json` devem citar fonte e motivo na revisão.
+
+O placar e o resultado geral vêm do registro de votação. O voto individual só aparece para a modalidade nominal. Entre os votos informados, a unanimidade pelo placar exige direção única e zero abstenções. Um placar incompleto ou vazio não é classificado.
+
+## Sessões e presença
+
+Uma sessão conta como realizada quando o SAPL informa início ou encerramento. Sessões elegíveis em cada perfil usam período expresso e legislatura correspondente para titulares, excluindo mandatos com afastamento informado. As listas de abertura e ordem do dia são independentes e presença positiva em qualquer uma conta como registro de presença. Sem registro, a situação individual fica em aberto. Votos nominais sem correspondência nas duas listas são sinalizados como divergências.
+
+A informação de afastamentos é parcial. O endpoint candidato respondeu 404 e justificativas retornaram zero registros na auditoria. Não se calcula taxa de faltas e ausência de registro não é falta.
+
+## Território
+
+O dicionário reúne nomes com fonte oficial. A busca ignora acentos, capitalização e abreviações comuns de logradouros. O cruzamento automático usa menções textuais, sem atribuir coordenadas. Um pedido pode mencionar várias localidades. Recorrência agrupa pedidos de melhoria associados ao mesmo serviço e local, independentemente do autor.
+
+## Finanças
+
+Cada linha usa centavos inteiros e uma categoria explícita, com exercício, competência quando aplicável e fonte. Dotação inicial é a autorização orçamentária na LOA. Subsídios mensais foram transcritos de um levantamento oficial do TCE-PI sobre os atos de fixação para 2025–2028. Pagamentos municipais consolidados e encargos patronais têm fontes e períodos próprios. Valores por agente dependem de registros que identifiquem pessoa, competência e natureza do pagamento.

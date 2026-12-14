@@ -1,0 +1,28 @@
+{
+  "name": "radar-paulistana",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "engines": {"node": "22.x"},
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build && node scripts/seo.mjs",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@fontsource/archivo": "^5.2.7",
+    "@fontsource/archivo-narrow": "^5.2.7",
+    "@fontsource/oswald": "^5.2.8",
+    "lucide-react": "^0.468.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "react-router-dom": "^7.1.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^5.0.0",
+    "typescript": "~5.8.3",
+    "vite": "^7.0.0"
+  }
+}
