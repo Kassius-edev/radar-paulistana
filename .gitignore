@@ -1,0 +1,9 @@
+__pycache__/
+.venv/
+node_modules/
+dist/
+dados/bruto/
+dados/validacao/
+.env
+.env.local
+.vercel/

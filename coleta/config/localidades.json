@@ -1,0 +1,18 @@
+[
+  {"nome":"Caraibeira","tipo":"Localidade","variantes":["Caraíbeira"],"fonte":"https://paulistana.pi.gov.br/contatos"},
+  {"nome":"Arapiraca","tipo":"Bairro","variantes":[],"fonte":"https://paulistana.pi.gov.br/contatos"},
+  {"nome":"Itaizinho","tipo":"Localidade","variantes":[],"fonte":"https://paulistana.pi.gov.br/contatos"},
+  {"nome":"Serra Vermelha","tipo":"Povoado","variantes":[],"fonte":"https://paulistana.pi.gov.br/contatos"},
+  {"nome":"Tigre","tipo":"Povoado","variantes":["Pov. Tigre"],"fonte":"https://paulistana.pi.gov.br/p/obras-publicas"},
+  {"nome":"Barro Vermelho","tipo":"Povoado","variantes":[],"fonte":"https://paulistana.pi.gov.br/contatos"},
+  {"nome":"Alto Vistoso","tipo":"Bairro","variantes":[],"fonte":"https://paulistana.pi.gov.br/prefeitura/vice-prefeito"},
+  {"nome":"Rua Coelho Rodrigues","tipo":"Rua","variantes":["R. Coelho Rodrigues"],"fonte":"https://paulistana.pi.gov.br/contatos"},
+  {"nome":"Rua Agamenon Magalhães","tipo":"Rua","variantes":["R. Agamenon Magalhães"],"fonte":"https://paulistana.pi.gov.br/unidades-de-atendimento/escola"},
+  {"nome":"Rua Gabriel Ferreira","tipo":"Rua","variantes":["R. Gabriel Ferreira"],"fonte":"https://paulistana.pi.gov.br/contatos"},
+  {"nome":"Correnteza","tipo":"Bairro","variantes":[],"fonte":"https://www.paulistana.pi.leg.br/"},
+  {"nome":"Lagoa do Morro","tipo":"Localidade","variantes":[],"fonte":"https://paulistana.pi.gov.br/p/obras-publicas"},
+  {"nome":"Umburana","tipo":"Localidade","variantes":[],"fonte":"https://paulistana.pi.gov.br/p/obras-publicas"},
+  {"nome":"Tanquinho","tipo":"Localidade","variantes":[],"fonte":"https://paulistana.pi.gov.br/p/obras-publicas"},
+  {"nome":"Serra Branca","tipo":"Localidade","variantes":[],"fonte":"https://paulistana.pi.gov.br/p/obras-publicas"},
+  {"nome":"Abelha Branca","tipo":"Localidade","variantes":["Pov. Abelha Branca"],"fonte":"https://paulistana.pi.gov.br/contatos"}
+]
