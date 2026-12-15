@@ -33,16 +33,22 @@ jobs:
         id: financeiro
         continue-on-error: true
         run: python -m coleta.atualizar --fonte financeiro --conferir-financeiro
+      - name: Coletar e validar o orçamento municipal
+        id: orcamento
+        continue-on-error: true
+        run: python -m coleta.atualizar --fonte orcamento
       - name: Registrar tentativas
         if: always()
         env:
           LEGISLATIVO: ${{ steps.legislativo.outcome }}
           FINANCEIRO: ${{ steps.financeiro.outcome }}
+          ORCAMENTO: ${{ steps.orcamento.outcome }}
         run: |
           {
             date -u '+Tentativa em %Y-%m-%dT%H:%M:%SZ'
             echo "- SAPL: $LEGISLATIVO"
             echo "- Financeiro: $FINANCEIRO"
+            echo "- Orçamento: $ORCAMENTO"
           } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/setup-node@v6
         with:
@@ -72,5 +78,5 @@ jobs:
             curl --fail --silent --max-time 25 --request POST "$VERCEL_DEPLOY_HOOK" --output /dev/null
           fi
       - name: Sinalizar fonte com falha
-        if: steps.legislativo.outcome == 'failure' || steps.financeiro.outcome == 'failure'
+        if: steps.legislativo.outcome == 'failure' || steps.financeiro.outcome == 'failure' || steps.orcamento.outcome == 'failure'
         run: exit 1

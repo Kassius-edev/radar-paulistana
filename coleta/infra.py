@@ -40,8 +40,8 @@ def json_bytes(data):
 
 
 class HTTP:
-    def __init__(self):
-        self.intervalo = max(0.15, float(os.environ.get("RADAR_INTERVALO", "0.3")))
+    def __init__(self, intervalo_minimo=0.15):
+        self.intervalo = max(intervalo_minimo, float(os.environ.get("RADAR_INTERVALO", "0.3")))
         self.ultimo = 0
 
     def baixar(self, url, accept="application/json", limite=15_000_000):

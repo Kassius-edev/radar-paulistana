@@ -1,0 +1,54 @@
+{
+  "conferenciaDca": {
+    "ano": 2025,
+    "receitaBruta": 14962315513,
+    "deducoes": 796951203,
+    "receitaLiquida": 14165364310,
+    "fonte": "https://apidatalake.tesouro.gov.br/ords/cdwhprd/siconfi/tt/dca?an_exercicio=2025&id_ente=2207801&no_anexo=DCA-Anexo%20I-C"
+  },
+  "periodos": {
+    "2025-1": {},
+    "2025-2": {},
+    "2025-3": {},
+    "2025-4": {},
+    "2025-5": {},
+    "2025-6": {},
+    "2026-1": {},
+    "2026-2": {},
+    "2026-3": {"balanco": "https://sistemas.tce.pi.gov.br/documentacao-web/api/prestacao/download/10438111"},
+    "2026-4": {"balanco": "https://sistemas.tce.pi.gov.br/documentacao-web/api/prestacao/download/10558884"},
+    "2026-5": {
+      "balanco": "https://sistemas.tce.pi.gov.br/documentacao-web/api/prestacao/download/10690892",
+      "receitaConferida": 14260967399,
+      "tributos": {
+        "fonte": "https://sistemas.tce.pi.gov.br/documentacao-web/api/prestacao/download/10690901",
+        "valores": [
+          {"nome": "FPM", "valor": 2910272957},
+          {"nome": "ICMS", "valor": 792685210},
+          {"nome": "IPVA", "valor": 175887597},
+          {"nome": "ISS", "valor": 545514563},
+          {"nome": "IPTU", "valor": 99567744},
+          {"nome": "ITBI", "valor": 13201962},
+          {"nome": "IRRF", "valor": 112977835}
+        ]
+      },
+      "vinculadas": [
+        {"nome": "Fundeb", "area": "Educação", "valor": 3803314890, "fonte": "https://sistemas.tce.pi.gov.br/documentacao-web/api/prestacao/download/10690901"},
+        {"nome": "Complementação VAAF", "area": "Educação", "valor": 738488306, "parteDe": "Fundeb", "fonte": "https://sistemas.tce.pi.gov.br/documentacao-web/api/prestacao/download/10690901"},
+        {"nome": "Complementação VAAT", "area": "Educação", "valor": 1123364991, "parteDe": "Fundeb", "fonte": "https://sistemas.tce.pi.gov.br/documentacao-web/api/prestacao/download/10690901"},
+        {"nome": "Complementação VAAR", "area": "Educação", "valor": 0, "parteDe": "Fundeb", "fonte": "https://sistemas.tce.pi.gov.br/documentacao-web/api/prestacao/download/10690901"},
+        {"nome": "Transferências do FNDE", "area": "Educação", "valor": 430624615, "fonte": "https://sistemas.tce.pi.gov.br/documentacao-web/api/prestacao/download/10690901"},
+        {"nome": "Salário-Educação", "area": "Educação", "valor": 215652350, "parteDe": "FNDE", "fonte": "https://sistemas.tce.pi.gov.br/documentacao-web/api/prestacao/download/10690901"},
+        {"nome": "PDDE · Dinheiro Direto na Escola", "area": "Educação", "valor": 540, "parteDe": "FNDE", "fonte": "https://sistemas.tce.pi.gov.br/documentacao-web/api/prestacao/download/10690901"},
+        {"nome": "PNAE · Alimentação escolar", "area": "Educação", "valor": 75222942, "parteDe": "FNDE", "fonte": "https://sistemas.tce.pi.gov.br/documentacao-web/api/prestacao/download/10690901"},
+        {"nome": "PNATE · Transporte escolar", "area": "Educação", "valor": 30039330, "parteDe": "FNDE", "fonte": "https://sistemas.tce.pi.gov.br/documentacao-web/api/prestacao/download/10690901"},
+        {"nome": "Outras transferências do FNDE", "area": "Educação", "valor": 109709453, "parteDe": "FNDE", "fonte": "https://sistemas.tce.pi.gov.br/documentacao-web/api/prestacao/download/10690901"},
+        {"nome": "Convênios para o ensino", "area": "Educação", "valor": 8102545, "fonte": "https://sistemas.tce.pi.gov.br/documentacao-web/api/prestacao/download/10690901"},
+        {"nome": "Precatórios do Fundef e Fundeb", "area": "Educação", "valor": 997732842, "fonte": "https://sistemas.tce.pi.gov.br/documentacao-web/api/prestacao/download/10690901"},
+        {"nome": "Transferências para a saúde", "area": "Saúde", "valor": 2828939811, "fonte": "https://sistemas.tce.pi.gov.br/documentacao-web/api/prestacao/download/10690898"},
+        {"nome": "Transferências da União para a saúde", "area": "Saúde", "valor": 2728091466, "parteDe": "total da saúde acima", "fonte": "https://sistemas.tce.pi.gov.br/documentacao-web/api/prestacao/download/10690898"},
+        {"nome": "Transferências do Estado para a saúde", "area": "Saúde", "valor": 100848345, "parteDe": "total da saúde acima", "fonte": "https://sistemas.tce.pi.gov.br/documentacao-web/api/prestacao/download/10690898"}
+      ]
+    }
+  }
+}

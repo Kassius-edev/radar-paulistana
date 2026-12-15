@@ -9,7 +9,7 @@ ENDPOINTS = {
     "tipos_materia": "materia/tipomaterialegislativa", "materias": "materia/materialegislativa",
     "autorias": "materia/autoria", "tramitacoes": "materia/tramitacao",
     "status": "materia/statustramitacao", "tipos_sessao": "sessao/tiposessaoplenaria",
-    "sessoes": "sessao/sessaoplenaria", "presencas": "sessao/sessaoplenariapresenca",
+    "sessoes": "sessao/sessaoplenaria", "mesa_sessao": "sessao/integrantemesa", "presencas": "sessao/sessaoplenariapresenca",
     "presencas_ordem": "sessao/presencaordemdia", "justificativas": "sessao/justificativaausencia",
     "resultados": "sessao/tiporesultadovotacao", "votacoes": "sessao/registrovotacao",
     "votos": "sessao/votoparlamentar", "ordem": "sessao/ordemdia",

@@ -1,6 +1,9 @@
 from collections import Counter, defaultdict
 from urllib.parse import urljoin, urlsplit, urlunsplit
 
+import re
+
+from coleta.analisar_votacoes import produzir_analise
 from coleta.classificar_materias import classificar, normalizar
 from coleta.fontes import SAPL
 from coleta.identificar_localidades import dicionario, identificar
@@ -135,6 +138,10 @@ def processar(dados):
             })
     presencas = por(dados["presencas"], "sessao_plenaria")
     ordem = por(dados["presencas_ordem"], "sessao_plenaria")
+    presidencias = defaultdict(set)
+    for integrante in dados.get("mesa_sessao", []):
+        if normalizar(cargos.get(integrante["cargo"], "")) == "presidente" and integrante["parlamentar"] in pessoas:
+            presidencias[integrante["sessao_plenaria"]].add(integrante["parlamentar"])
     sessoes = [{
         "id": s["id"], "numero": s["numero"], "data": s["data_inicio"], "tipo": tipos_sessao[s["tipo"]],
         "legislatura": s["legislatura"], "realizada": bool(s["iniciada"] or s["finalizada"]),
@@ -144,6 +151,7 @@ def processar(dados):
         "itens": sorted([x for x in pauta[s["id"]] if x["materia"] in ids_materias], key=lambda x: (x["parte"], x["numero"] or 0)),
         "abertura": sorted({x["parlamentar"] for x in presencas[s["id"]]}),
         "ordem": sorted({x["parlamentar"] for x in ordem[s["id"]]}),
+        "presidencia": sorted(presidencias[s["id"]]),
     } for s in dados["sessoes"]]
     sessoes.sort(key=lambda s: (s["data"], s["id"]), reverse=True)
     por_sessao = indice(sessoes)
@@ -155,16 +163,24 @@ def processar(dados):
         sessao = por_sessao.get(item.get("sessao_plenaria"))
         modo = modalidade(item.get("tipo_votacao"))
         nominais = {}
+        conflito_nominal = False
         if modo == "Nominal":
             for voto in sorted(votos[v["id"]], key=lambda x: (x["data_hora"] or "", x["id"])):
                 if voto["parlamentar"] is not None:
-                    nominais[voto["parlamentar"]] = voto["voto"] or "Sem informação"
+                    parlamentar = voto["parlamentar"]
+                    valor = voto["voto"] or "Sem informação"
+                    if parlamentar in nominais and normalizar(nominais[parlamentar]) != normalizar(valor):
+                        conflito_nominal = True
+                    nominais[parlamentar] = valor
+        observacao = " ".join((item.get("observacao") or "", v.get("observacao") or ""))
+        turno = re.search(r"\b([12])\s*[ªºaºo]?\s*(?:vota[cç][aã]o|turno)\b", observacao, re.IGNORECASE)
         placar = [v[k] for k in ("numero_votos_sim", "numero_votos_nao", "numero_abstencoes")]
         votacoes.append({
             "id": v["id"], "materia": v["materia"], "sessao": sessao["id"] if sessao else None,
             "data": sessao["data"] if sessao else ((v["data_hora"] or "")[:10] or None),
             "resultado": resultados.get(v["tipo_resultado_votacao"]), "modalidade": modo,
             "placar": placar, "votos": sorted(nominais.items()),
+            "turno": int(turno[1]) if turno else None, "conflitoNominal": conflito_nominal,
             "fonte": f"{sessao['fonte']}/resumo" if sessao and sessao["fonte"] else f"{SAPL}/api/sessao/registrovotacao/{v['id']}/",
         })
     votacoes.sort(key=lambda v: (v["data"] or "", v["id"]), reverse=True)
@@ -191,10 +207,11 @@ def processar(dados):
             "projetos": sum(n for tipo, n in contagem.items() if tipo.startswith("projeto de lei")),
             "normas": sum(n["ano"] == ano for n in normas),
         }
+    analise = produzir_analise(materias, autores, votacoes, sessoes)
     return {
         "panorama": {"principal": principal, "atual": atual["id"], "anos": panorama, "recentes": materias[:4], "atividade": atividade},
         "vereadores": vereadores, "legislaturas": legislaturas, "autores": autores, "materias": materias,
-        "sessoes": sessoes, "votacoes": votacoes, "normas": normas, "localidades": locais,
+        "sessoes": sessoes, "votacoes": votacoes, "analise": analise, "normas": normas, "localidades": locais,
         "recorrentes": sorted([{"local": x, "servico": s, "materias": sorted(ids)} for (x, s), ids in recorrentes.items()
                                 if len(ids) > 1], key=lambda r: (-len(r["materias"]), r["local"], r["servico"])),
         "comissoes": [{"id": c["id"], "nome": c["nome"], "ativa": c["ativa"],
