@@ -127,7 +127,7 @@ export function useFiltros(defaults: Record<string, string> = {}) {
       return novo
     }, { replace: true, preventScrollReset: true })
   }
-  return { valor, definir, limpar: () => setParams({}, { replace: true, preventScrollReset: true }), ativo: params.size > 0 }
+  return { valor, definir, limpar: (preservar: Record<string, string> = {}) => setParams(preservar, { replace: true, preventScrollReset: true }), ativo: params.size > 0 }
 }
 
 export function Filtros({ campos, filtros }: { campos: Campo[]; filtros: ReturnType<typeof useFiltros> }) {
@@ -140,7 +140,7 @@ export function Filtros({ campos, filtros }: { campos: Campo[]; filtros: ReturnT
         })}
       </select> : <input type={c.tipo || 'search'} placeholder={c.placeholder} value={filtros.valor(c.chave)} onChange={e => filtros.definir(c.chave, e.target.value)} />}
     </label>)}
-    <button type="button" className="quiet" onClick={filtros.limpar} disabled={!filtros.ativo}>Limpar filtros</button>
+    <button type="button" className="quiet" onClick={() => filtros.limpar()} disabled={!filtros.ativo}>Limpar filtros</button>
   </form>
 }
 

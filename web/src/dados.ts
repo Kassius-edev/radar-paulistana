@@ -26,10 +26,12 @@ export type Materia = {
 export type Votacao = {
   id: number; materia: number | null; sessao: number | null; data: string | null; resultado: string | null;
   modalidade: string | null; placar: [number | null, number | null, number | null]; votos: [number, string][]; fonte: Fonte
+  turno?: number | null
 }
 export type Sessao = {
   id: number; numero: number; data: string; tipo: string; legislatura: number; realizada: boolean; finalizada: boolean;
   fonte: Fonte; video: Fonte; audio: Fonte; ata: Fonte; pauta: Fonte; abertura: number[]; ordem: number[];
+  presidencia?: number[]
   itens: { id: number; numero: number; materia: number; parte: string; modalidade: string | null }[]
 }
 export type Local = { nome: string; tipo: string; variantes: string[]; fonte: string }
@@ -51,11 +53,33 @@ export type Grupo = {
   arquivos: Record<string, string>; contagens: Record<string, number>; coleta: string; publicado: string; fonte: string;
   status: string; periodo?: Record<string, [string, string] | null>
 }
-export type Metadata = { schema: number; legislativo?: Grupo; financeiro?: Grupo }
+export type ClasseVoto = 'favoravel' | 'contraria' | 'divergente' | 'abstencao' | 'sem-votacao' | 'insuficiente'
+export type Analise = {
+  eventos: Record<string, { classe: ClasseVoto; motivo: Fonte; legislatura: number | null }>
+  origens: Record<string, string>; projetosExecutivo: Record<string, string>; instrumentos: Record<string, string>
+  anos: Record<string, Partial<Record<ClasseVoto, number>>>
+}
+type EtapasFuncao = { nome: string; dotacao: number | null; empenhada: number | null; liquidada: number | null }
+export type PeriodoOrcamento = {
+  ano: number; bimestre: number; inicio: string; fim: string; demonstrativo: string; divergencia: boolean
+  receita: { inicial: number; previsao: number; realizada: number; intra: number | null }
+  despesa: { inicial: number; dotacao: number; empenhada: number; liquidada: number; paga: number }
+  funcoes: (EtapasFuncao & { subfuncoes: EtapasFuncao[] })[]
+  origens: { nome: string; valor: number | null }[]
+  tributos?: { fonte: string; valores: { nome: string; valor: number }[] }
+  vinculadas: { nome: string; area: string; valor: number; fonte: string; parteDe?: string }[]
+  fontes: { balanco: string; funcoes: string; documento: Fonte }
+}
+export type Orcamento = {
+  periodos: PeriodoOrcamento[]
+  conferenciaDca?: { ano: number; receitaBruta: number; deducoes: number; receitaLiquida: number; fonte: string }
+}
+export type Metadata = { schema: number; legislativo?: Grupo; financeiro?: Grupo; orcamento?: Grupo }
 type Dados = {
   panorama: Panorama; vereadores: Vereador[]; legislaturas: Legislatura[]; autores: Autor[];
   materias: Materia[]; sessoes: Sessao[]; votacoes: Votacao[]; normas: Norma[];
   localidades: Local[]; recorrentes: Recorrente[]; comissoes: Comissao[]; financeiro: Financeiro
+  analise: Analise; orcamento: Orcamento
 }
 export type Chave = keyof Dados
 const requisicoes = new Map<string, Promise<unknown>>()
@@ -111,7 +135,7 @@ export function useDados<K extends Chave>(...chaves: K[]) {
     const indice = await ler<Metadata>('metadata.json')
     if (indice.schema !== 1) throw Error('Formato de dados incompatível')
     const entradas = await Promise.all(chaves.map(async chave => {
-      const grupo = chave === 'financeiro' ? indice.financeiro : indice.legislativo
+      const grupo = chave === 'financeiro' ? indice.financeiro : chave === 'orcamento' ? indice.orcamento : indice.legislativo
       const arquivo = grupo?.arquivos[chave]
       if (!arquivo) throw Error('Conjunto de dados indisponível')
       return [chave, await ler(arquivo)] as const

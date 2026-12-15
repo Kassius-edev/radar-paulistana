@@ -24,10 +24,12 @@ const fixas = [
   ['/vereadores', 'Vereadores', 'Encontre os representantes da Câmara Municipal de Paulistana e consulte seus registros.'],
   ['/propostas', 'Propostas', 'Consulte requerimentos, projetos de lei e outras matérias da Câmara de Paulistana.'],
   ['/votacoes', 'Votações', 'Confira resultados e votos nominais registrados no SAPL de Paulistana.'],
+  ['/camara-e-prefeitura', 'Câmara e Prefeitura', 'Consulte a origem das propostas, a tramitação e os instrumentos de fiscalização registrados no SAPL.'],
   ['/sessoes', 'Sessões', 'Consulte a pauta, a ata e os registros de presença da Câmara de Paulistana.'],
   ['/comunidade', 'Minha comunidade', 'Encontre pedidos legislativos por rua, bairro e povoado de Paulistana.'],
   ['/prefeitura', 'Prefeitura', 'Conheça o prefeito, o vice-prefeito e os responsáveis pelas secretarias.'],
   ['/dinheiro-publico', 'Dinheiro público', 'Confira dotações orçamentárias e consulte as fontes oficiais de Paulistana.'],
+  ['/dinheiro-publico/orcamento', 'Orçamento municipal', 'Acompanhe a arrecadação e as despesas por função de Paulistana, com dados do SICONFI e do TCE-PI.'],
   ['/metodologia', 'Fontes e metodologia', 'Saiba de onde vêm os dados do Radar Paulistana, a cobertura e como solicitar correções.'],
 ]
 const tituloMateria = m => `${m.tipo} nº ${m.numero}/${m.ano}`

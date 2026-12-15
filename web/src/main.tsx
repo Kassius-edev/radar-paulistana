@@ -1,6 +1,6 @@
 import { StrictMode, useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter, Link, NavLink, Route, Routes, useLocation } from 'react-router-dom'
+import { BrowserRouter, Link, Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import { Menu, X } from 'lucide-react'
 import '@fontsource/archivo/latin-400.css'
 import '@fontsource/archivo/latin-600.css'
@@ -14,6 +14,7 @@ import { DetalheSessao, DetalheVotacao, Sessoes, Votacoes } from './atividade'
 import { prefeitura, repositorio, sapl } from './dados'
 import { Inicio } from './inicio'
 import { FinanceiroPage, Metodologia, Prefeitura } from './institucional'
+import { OrcamentoPage } from './orcamento'
 import { Comunidade, DetalheProposta, Propostas } from './propostas'
 import { Brand, Fonte, PageTitle } from './ui'
 import { Perfil, Vereadores } from './vereadores'
@@ -65,12 +66,14 @@ function Layout() {
         <Route path="/propostas" element={<Propostas />} />
         <Route path="/propostas/:id" element={<DetalheProposta />} />
         <Route path="/votacoes" element={<Votacoes />} />
+        <Route path="/camara-e-prefeitura" element={<Navigate replace to="/votacoes?aba=camara" />} />
         <Route path="/votacoes/:id" element={<DetalheVotacao />} />
         <Route path="/sessoes" element={<Sessoes />} />
         <Route path="/sessoes/:id" element={<DetalheSessao />} />
         <Route path="/comunidade" element={<Comunidade />} />
         <Route path="/prefeitura" element={<Prefeitura />} />
         <Route path="/dinheiro-publico" element={<FinanceiroPage />} />
+        <Route path="/dinheiro-publico/orcamento" element={<OrcamentoPage />} />
         <Route path="/metodologia" element={<Metodologia />} />
         <Route path="*" element={<div className="wrap page"><PageTitle title="Página não encontrada" description="Use o menu para voltar aos dados de Paulistana." back={['/', 'Voltar ao início']} /></div>} />
       </Routes>

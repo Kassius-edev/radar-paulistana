@@ -1,4 +1,5 @@
 import { Link, useParams } from 'react-router-dom'
+import { estadoVoto, Instrumentos } from './analise-votos'
 import { atual, combina, dataBR, hoje, nomeProprio, ordenar, partidoEm, periodoFinanceiro, reais, sessaoNoMandato, situacao, tituloSessao, useDados, useMetadata, type Materia, type Sessao, type Vereador, type Votacao } from './dados'
 import { Estado, Filtros, Fonte, LinhaMateria, PageTitle, PessoaCard, Resultados, Retrato, Share, useFiltros } from './ui'
 
@@ -43,18 +44,27 @@ function registroPresenca(p: Vereador, sessao: Sessao, votos: Votacao[]): Presen
 
 export function Perfil() {
   const { slug } = useParams()
-  const e = useDados('vereadores', 'materias', 'autores', 'panorama', 'sessoes', 'votacoes', 'legislaturas')
+  const e = useDados('vereadores', 'materias', 'autores', 'panorama', 'sessoes', 'votacoes', 'legislaturas', 'analise')
   const { dados: fin } = useDados('financeiro')
   const { dados: meta } = useMetadata()
   const f = useFiltros()
   if (!e.dados) return <Estado {...e} />
-  const { vereadores, materias, autores, panorama, sessoes, votacoes, legislaturas } = e.dados
+  const { vereadores, materias, autores, panorama, sessoes, votacoes, legislaturas, analise } = e.dados
   const p = vereadores.find(v => String(v.id) === slug?.split('-')[0])
   if (!p) return <div className="wrap page"><PageTitle title="Vereador não encontrado" back={['/vereadores', 'Todos os vereadores']} /></div>
   const idsAutor = new Set(autores.filter(a => a.vereador === p.id).map(a => a.id))
   const ano = f.valor('ano')
   const propostas = materias.filter(m => (!ano || String(m.ano) === ano) && m.autores.some(a => idsAutor.has(a)))
   const votos = votacoes.filter(v => (!ano || v.data?.startsWith(ano)) && v.votos.some(([id]) => id === p.id))
+  const validos = votos.filter(v => ['Sim', 'Não', 'Abstenção'].includes(estadoVoto(v, p.id)))
+  const contagemVotos = [
+    ['Votos favoráveis', validos.filter(v => estadoVoto(v, p.id) === 'Sim').length],
+    ['Votos contrários', validos.filter(v => estadoVoto(v, p.id) === 'Não').length],
+    ['Abstenções', validos.filter(v => estadoVoto(v, p.id) === 'Abstenção').length],
+    ['Em matérias do Executivo', validos.filter(v => v.materia !== null && analise.origens[v.materia] === 'Executivo').length],
+    ['Em matérias de vereadores', validos.filter(v => v.materia !== null && analise.origens[v.materia] === 'Vereadores').length],
+    ['Em votações não unânimes', validos.filter(v => ['divergente', 'abstencao'].includes(analise.eventos[v.id]?.classe)).length],
+  ] as const
   const elegiveis = sessoes.filter(s => (!ano || s.data.startsWith(ano)) && sessaoNoMandato(s, p))
   const presencas = elegiveis.map(s => registroPresenca(p, s, votos))
   const titulos = new Map<string, number>()
@@ -69,7 +79,7 @@ export function Perfil() {
       <div className="actions"><Fonte href={p.fonte}>Abrir ficha oficial</Fonte>{p.foto && <Fonte href={p.fotoFonte}>Fonte do retrato</Fonte>}</div>
       <p className="small-note">Dados publicados em {dataBR(meta?.legislativo?.publicado)}.</p>
     </div></div>
-    <nav className="anchor-nav" aria-label="Seções do perfil"><a href="#visao">Visão geral</a><a href="#propostas">Propostas</a><a href="#presencas">Presenças</a><a href="#votacoes">Votações</a><a href="#remuneracao">Remuneração</a></nav>
+    <nav className="anchor-nav" aria-label="Seções do perfil"><a href="#visao">Visão geral</a><a href="#propostas">Propostas</a><a href="#presencas">Presenças</a><a href="#votacoes">Como votou</a><a href="#fiscalizacao">Fiscalização</a><a href="#remuneracao">Remuneração</a></nav>
     <Filtros filtros={f} campos={[{ chave: 'ano', label: 'Exercício para propostas, sessões e votos', opcoes: Object.keys(panorama.anos).reverse() }]} />
     <section className="detail-section" id="visao"><h2>Visão geral</h2>
       <dl className="facts"><div><dt>Matérias com autoria registrada</dt><dd>{propostas.length}</dd></div><div><dt>Votos nominais registrados</dt><dd>{votos.length}</dd></div><div><dt>Presenças registradas</dt><dd>{presencas.filter(x => x.presente).length} em {presencas.length} sessões elegíveis pelo mandato</dd></div></dl>
@@ -88,8 +98,10 @@ export function Perfil() {
       <Resultados itens={presencas} pagina={10} render={x => <div className="record compact" key={x.sessao.id}><Link to={`/sessoes/${x.sessao.id}`}>{dataBR(x.sessao.data)} · {tituloSessao(x.sessao)}</Link><p>{x.texto}{x.divergencia && ' · Voto nominal registrado sem correspondência nas listas'}</p></div>} />
     </section>
     <section className="detail-section" id="votacoes"><h2>Como votou</h2>
+      <dl className="facts voto-facts">{contagemVotos.map(([label, n]) => <div key={label}><dt>{label}</dt><dd>{n}</dd></div>)}</dl>
       <Resultados itens={votos} pagina={8} render={v => <div className="record compact" key={v.id}><Link to={`/votacoes/${v.id}`}>{materias.find(m => m.id === v.materia)?.tipo || 'Votação'} · {dataBR(v.data)}</Link><p>{v.votos.find(([id]) => id === p.id)?.[1]}</p></div>} />
     </section>
+    <section className="detail-section" id="fiscalizacao"><h2>Atividade de fiscalização</h2><p>Instrumentos identificados nas matérias que registram a autoria do vereador.</p><Instrumentos instrumentos={propostas.filter(m => analise.instrumentos[m.id])} analise={analise} /></section>
     <section className="detail-section" id="remuneracao"><h2>Remuneração</h2>
       {subsidio && <p>O TCE-PI registrou <strong>{reais(subsidio.centavos)} mensais</strong> como subsídio para o cargo de vereador no ciclo {periodoFinanceiro(subsidio)}. <Fonte href={subsidio.fonte}>Consultar o levantamento</Fonte></p>}
       <p>O Radar ainda não possui uma série validada de pagamentos individuais para este perfil.</p><Link className="text-link" to="/dinheiro-publico">Consultar dados financeiros</Link></section>

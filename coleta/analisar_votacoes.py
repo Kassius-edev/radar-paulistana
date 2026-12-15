@@ -56,8 +56,8 @@ def classificar_votacao(votacao, conflito_nominal=False):
         return "insuficiente", "Modalidade sem votos nominais ou unanimidade coletiva verificável."
     if any(type(valor) is not int or valor < 0 for valor in placar) or sum(placar) == 0:
         return "insuficiente", "Placar incompleto ou sem votos válidos."
-    contagem = Counter(normalizar(voto) for _, voto in votacao["votos"])
-    if conflito_nominal or list(placar) != [contagem[k] for k in ("sim", "nao", "abstencao")]:
+    contagem = Counter(voto_documentado(voto) for _, voto in votacao["votos"])
+    if conflito_nominal or list(placar) != [contagem[k] for k in ("Sim", "Não", "Abstenção")]:
         return "insuficiente", "Os registros individuais não reconciliam com o placar oficial."
     sim, nao, abstencoes = placar
     if ("unanimidade" in resultado and (abstencoes or sim and nao)

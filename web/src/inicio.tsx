@@ -2,49 +2,19 @@ import { useState } from 'react'
 import { ArrowUpRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import {
-  atual, dataBR, hoje, noExercicio, normalizar, numeroBR, periodoFinanceiro, reais,
+  atual, dataBR, normalizar, numeroBR,
   sessaoNoMandato, temPresenca, useDados, useMetadata,
 } from './dados'
-import { BuscaTerritorial, Estado, Fonte, LinhaMateria, PessoaCard, Retrato, SectionTitle } from './ui'
+import { BuscaTerritorial, Estado, LinhaMateria, PessoaCard, SectionTitle } from './ui'
+import { DestaqueVotos } from './analise-votos'
+import { DestaqueOrcamento } from './orcamento'
 
 const percentualPresenca = new Intl.NumberFormat('pt-BR', { style: 'percent', maximumFractionDigits: 1 })
-
-function DestaqueFinanceiro() {
-  const { dados, erro, tentar } = useDados('financeiro')
-  const prefeito = dados?.financeiro.pessoas.find(p => p.cargo === 'Prefeito' && !p.fim)
-  const hojeLocal = hoje()
-  const salario = prefeito && dados?.financeiro.registros.find(r =>
-    r.pessoa === prefeito.id && r.categoria === 'Subsídio legal' && noExercicio(r, hojeLocal.slice(0, 4))
-    && (!r.vigenciaInicio || r.vigenciaInicio <= hojeLocal)
-    && (!r.vigenciaFim || r.vigenciaFim >= hojeLocal))
-  return <section className="finance-highlight" aria-labelledby="salario-prefeito">
-    <div className="finance-heading">
-      {prefeito && <div className="finance-portrait"><Retrato foto={prefeito.foto} nome={prefeito.nome} /></div>}
-      <div>
-        <h2 id="salario-prefeito">Salário mensal previsto do prefeito</h2>
-        {prefeito && <p>{prefeito.nome}</p>}
-      </div>
-    </div>
-    <div className="finance-figure">
-      {salario ? <>
-        <strong>{reais(salario.centavos)}</strong>
-        <p>Subsídio do cargo para {periodoFinanceiro(salario)}</p>
-        <p className="finance-coverage">Os pagamentos individuais ainda não foram confirmados.</p>
-      </> : <p role="status" className="finance-coverage">
-        {erro ? <>Dados financeiros indisponíveis. <button type="button" className="finance-retry" onClick={tentar}>Tentar novamente</button></>
-          : dados ? 'Salário previsto sem registro no período atual.' : 'Carregando valor do salário…'}
-      </p>}
-      <div className="finance-links">
-        <Fonte href={salario?.fonte}>Fonte oficial</Fonte>
-        <Link className="text-link" to="/dinheiro-publico">Dinheiro público <ArrowUpRight /></Link>
-      </div>
-    </div>
-  </section>
-}
 
 export function Inicio() {
   const estado = useDados('panorama', 'vereadores', 'legislaturas', 'autores', 'materias', 'sessoes')
   const { dados: meta } = useMetadata()
+  const { dados: dadosAnalise } = useDados('analise')
   const [ano, setAno] = useState('')
   if (!estado.dados) return <Estado {...estado} />
   const { panorama, vereadores, legislaturas, autores, materias, sessoes } = estado.dados
@@ -69,7 +39,7 @@ export function Inicio() {
   const lista = (url: string) => `${url}${url.includes('?') ? '&' : '?'}ano=${exercicio}`
   return <div className="wrap home">
     <header className="home-title"><h1>Radar Paulistana</h1></header>
-    <DestaqueFinanceiro />
+    <DestaqueOrcamento />
     <section className="section representatives" aria-label="Vereadores">
       <div className="panel-heading">
         <SectionTitle title="Vereadores" link="/vereadores" label="Todos os vereadores">
@@ -99,6 +69,7 @@ export function Inicio() {
       })}</ul> : <p className="notice">Não há titulares ativos identificados no cadastro atual.</p>}
       <div className="home-source"><span>Dados atualizados em {dataBR(meta?.legislativo?.publicado)}</span><Link to="/metodologia">Fontes e metodologia <ArrowUpRight /></Link></div>
     </section>
+    {exercicio && dadosAnalise && <DestaqueVotos ano={exercicio} analise={dadosAnalise.analise} />}
     {dados && <section className="section panorama">
       <SectionTitle title="Paulistana em números">Atividade legislativa registrada no SAPL em {exercicio}.</SectionTitle>
       <ul className="indicators">{indicadores.map(([label, n, url]) => <li key={label}><Link to={lista(url)}><strong>{numeroBR(n)}</strong><span>{label} <ArrowUpRight /></span></Link></li>)}</ul>

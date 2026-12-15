@@ -4,7 +4,7 @@
 
 Cada matéria conta uma vez no panorama. A associação pelo cadastro de autores e parlamentar permite mostrar coautorias no perfil. O classificador usa tipo e vocabulário e preserva a ementa original, com supressão de dados privados quando identificados. Ajustes em `coleta/config/correcoes.json` devem citar fonte e motivo na revisão.
 
-O placar e o resultado geral vêm do registro de votação. O voto individual só aparece para a modalidade nominal. Entre os votos informados, a unanimidade pelo placar exige direção única e zero abstenções. Um placar incompleto ou vazio não é classificado.
+O placar e o resultado geral vêm do registro de votação. Para a unanimidade nominal, o placar deve reconciliar com os votos individuais, ter todos os votos na mesma direção e zero abstenções. A votação simbólica exige declaração expressa de unanimidade na fonte. Registros insuficientes ficam fora do denominador. [Auditoria de votações](auditoria-votacoes.md)
 
 ## Sessões e presença
 
@@ -19,3 +19,5 @@ O dicionário reúne nomes com fonte oficial. A busca ignora acentos, capitaliza
 ## Finanças
 
 Cada linha usa centavos inteiros e uma categoria explícita, com exercício, competência quando aplicável e fonte. Dotação inicial é a autorização orçamentária na LOA. Subsídios mensais foram transcritos de um levantamento oficial do TCE-PI sobre os atos de fixação para 2025–2028. Pagamentos municipais consolidados e encargos patronais têm fontes e períodos próprios. Valores por agente dependem de registros que identifiquem pessoa, competência e natureza do pagamento.
+
+O orçamento usa o acumulado do RREO desde janeiro até o bimestre selecionado, sem operações intraorçamentárias. O Anexo 01 informa receitas e despesas consolidadas. O Anexo 02 detalha as etapas de despesa recuperadas por função e subfunção. Os anexos do TCE-PI permitem verificar recursos vinculados em períodos específicos. [Auditoria do orçamento](auditoria-orcamento.md)

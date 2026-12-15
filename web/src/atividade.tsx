@@ -1,4 +1,5 @@
-import { Link, useParams } from 'react-router-dom'
+import { Link, useLocation, useParams } from 'react-router-dom'
+import { CamaraPrefeitura, classesVoto, MatrizVotos, PanoramaVotos } from './analise-votos'
 import { combina, dataBR, nomeProprio, ordenar, tituloMateria, tituloSessao, useDados, type Sessao, type Votacao } from './dados'
 import { Estado, Filtros, Fonte, PageTitle, Resultados, Share, useFiltros } from './ui'
 
@@ -16,64 +17,105 @@ function Placar({ v }: { v: Votacao }) {
   </dl>
 }
 
-function unanimidade(v: Votacao) {
-  const [sim, nao, abs] = v.placar
-  if (sim === null || nao === null || abs === null || sim + nao + abs === 0) return ''
-  return abs === 0 && (sim === 0 || nao === 0) ? 'Unânime' : 'Não unânime'
-}
-
 export function Votacoes() {
-  const e = useDados('votacoes', 'materias', 'vereadores')
+  const e = useDados('votacoes', 'materias', 'vereadores', 'analise', 'legislaturas')
+  const { search } = useLocation()
   const f = useFiltros()
+  const abas = [['panorama', 'Panorama'], ['camara', 'Câmara e Prefeitura'], ['historico', 'Histórico']] as const
+  const aba = abas.some(([id]) => id === f.valor('aba')) ? f.valor('aba') : search ? 'historico' : 'panorama'
+  const filtros = {
+    ...f,
+    limpar: () => f.limpar(f.valor('visualizacao') ? { aba, visualizacao: f.valor('visualizacao') } : { aba }),
+    ativo: [...new URLSearchParams(search).keys()].some(k => k !== 'aba' && k !== 'visualizacao'),
+  }
+  const urlAba = (id: string) => {
+    const params = new URLSearchParams({ aba: id })
+    if (f.valor('ano')) params.set('ano', f.valor('ano'))
+    return `/votacoes?${params}`
+  }
   if (!e.dados) return <Estado {...e} />
-  const { votacoes, materias, vereadores } = e.dados
+  const { votacoes, materias, vereadores, analise, legislaturas } = e.dados
   const porMateria = new Map(materias.map(m => [m.id, m]))
+  const noPeriodo = (data: string | null) => (!f.valor('desde') || !!data && data >= f.valor('desde'))
+      && (!f.valor('ate') || !!data && data <= f.valor('ate'))
   const lista = votacoes.filter(v => {
     const m = v.materia == null ? undefined : porMateria.get(v.materia)
+    const evento = analise.eventos[v.id]
+    const classe = evento?.classe
+    const consenso = classe === 'favoravel' || classe === 'contraria' ? 'Unânime'
+      : classe === 'divergente' || classe === 'abstencao' ? 'Não unânime' : ''
     return (!f.valor('q') || !!m && combina(f.valor('q'), `${tituloMateria(m)} ${m.ementa}`))
       && (!f.valor('ano') || !!v.data?.startsWith(f.valor('ano')))
-      && (!f.valor('desde') || !!v.data && v.data >= f.valor('desde'))
-      && (!f.valor('ate') || !!v.data && v.data <= f.valor('ate'))
+      && noPeriodo(v.data)
       && (!f.valor('resultado') || v.resultado === f.valor('resultado'))
       && (!f.valor('modo') || v.modalidade === f.valor('modo'))
-      && (!f.valor('unanimidade') || unanimidade(v) === f.valor('unanimidade'))
+      && (!f.valor('unanimidade') || consenso === f.valor('unanimidade'))
+      && (!f.valor('classe') || classe === f.valor('classe'))
+      && (!f.valor('legislatura') || String(evento?.legislatura) === f.valor('legislatura'))
+      && (!f.valor('tipo') || m?.tipo === f.valor('tipo'))
+      && (!f.valor('origem') || !!m && analise.origens[m.id] === f.valor('origem'))
       && (!f.valor('vereador') || v.votos.some(([id]) => id === Number(f.valor('vereador'))))
   })
+  const camposComuns = [
+    { chave: 'ano', label: 'Ano', opcoes: valores([...votacoes.map(v => v.data?.slice(0, 4)), ...materias.map(m => String(m.ano))]).reverse() },
+    { chave: 'desde', label: 'A partir de', tipo: 'date' as const },
+    { chave: 'ate', label: 'Até', tipo: 'date' as const },
+  ]
   return <div className="wrap page">
-    <PageTitle title="Votações" description="Veja os resultados gerais e os votos individuais divulgados nas votações nominais." />
-    <Filtros filtros={f} campos={[
+    <PageTitle title={aba === 'historico' ? 'Votações' : 'Como a Câmara vota?'} description="Entenda os resultados, a origem das propostas e os instrumentos de fiscalização registrados pela Câmara Municipal de Paulistana." />
+    <nav className="observatorio-nav" aria-label="Seções de votações">{abas.map(([id, nome]) => <Link key={id} to={urlAba(id)} aria-current={aba === id ? 'page' : undefined}>{nome}</Link>)}</nav>
+    <Filtros filtros={filtros} campos={aba === 'historico' ? [
+      ...camposComuns,
       { chave: 'q', label: 'Matéria votada', placeholder: 'Número ou palavra-chave' },
-      { chave: 'ano', label: 'Ano', opcoes: valores(votacoes.map(v => v.data?.slice(0, 4))).reverse() },
+      { chave: 'legislatura', label: 'Legislatura', opcoes: legislaturas.map(l => [String(l.id), `${l.numero}ª · ${l.inicio.slice(0, 4)}`]) },
       { chave: 'resultado', label: 'Resultado oficial', opcoes: valores(votacoes.map(v => v.resultado)) },
       { chave: 'modo', label: 'Modalidade', opcoes: valores(votacoes.map(v => v.modalidade)) },
-      { chave: 'unanimidade', label: 'Consenso no placar', opcoes: ['Unânime', 'Não unânime'] },
+      { chave: 'unanimidade', label: 'Consenso', opcoes: ['Unânime', 'Não unânime'] },
+      { chave: 'classe', label: 'Classificação', opcoes: Object.entries(classesVoto) },
+      { chave: 'tipo', label: 'Tipo de matéria', opcoes: valores(materias.map(m => m.tipo)) },
+      { chave: 'origem', label: 'Origem da proposta', opcoes: valores(Object.values(analise.origens)) },
       { chave: 'vereador', label: 'Voto nominal de', opcoes: vereadores.map(p => [String(p.id), nomeProprio(p.nome)]) },
-      { chave: 'desde', label: 'A partir de', tipo: 'date' },
-      { chave: 'ate', label: 'Até', tipo: 'date' },
-    ]} />
-    <Resultados itens={lista} rotulo="votações encontradas" render={v => {
+    ] : camposComuns} />
+    {aba === 'panorama' && <PanoramaVotos votos={lista} historico={votacoes.filter(v => noPeriodo(v.data))} analise={analise} />}
+    {aba === 'camara' && <CamaraPrefeitura key={search} materias={materias.filter(m => (!f.valor('ano') || String(m.ano) === f.valor('ano')) && noPeriodo(m.data))} votos={lista} analise={analise} />}
+    {aba === 'historico' && <>
+      <div className="observatorio-view" aria-label="Visualização do histórico">
+        <button className="quiet" type="button" aria-pressed={f.valor('visualizacao') !== 'matriz'} onClick={() => f.definir('visualizacao', 'lista')}>Lista</button>
+        <button className="quiet" type="button" aria-pressed={f.valor('visualizacao') === 'matriz'} onClick={() => f.definir('visualizacao', 'matriz')}>Matriz nominal</button>
+      </div>
+      {f.valor('visualizacao') === 'matriz' ? <MatrizVotos key={search} votos={lista} pessoas={vereadores} materias={porMateria} analise={analise} /> : <Resultados itens={lista} rotulo="votações encontradas" render={v => {
       const m = v.materia === null ? undefined : porMateria.get(v.materia)
+      const classe = analise.eventos[v.id]?.classe
       return <article className="record vote-record" key={v.id}><div><p className="record-meta">{dataBR(v.data)} · {v.modalidade || 'Modalidade não informada'}</p>
-        <h3><Link to={`/votacoes/${v.id}`}>{m ? tituloMateria(m) : 'Votação sem matéria identificada'}</Link></h3><p>{etiqueta(v)}</p></div><Placar v={v} /></article>
-    }} /><Share />
+        <h3><Link to={`/votacoes/${v.id}`}>{m ? tituloMateria(m) : 'Votação sem matéria identificada'}</Link></h3><p>{etiqueta(v)}{v.turno ? ` · ${v.turno}º turno` : ''}</p>{classe && <p className="small-note">{classesVoto[classe]}</p>}</div><Placar v={v} /></article>
+      }} />}
+    </>}
+    <div className="actions"><Link className="text-link" to="/metodologia#metodo-votacoes">Como analisamos as votações</Link></div><Share />
   </div>
 }
 
 export function DetalheVotacao() {
   const { id } = useParams()
-  const e = useDados('votacoes', 'materias', 'sessoes', 'vereadores')
+  const e = useDados('votacoes', 'materias', 'sessoes', 'vereadores', 'analise')
   if (!e.dados) return <Estado {...e} />
-  const { votacoes, materias, sessoes, vereadores } = e.dados
+  const { votacoes, materias, sessoes, vereadores, analise } = e.dados
   const v = votacoes.find(v => String(v.id) === id)
   if (!v) return <div className="wrap page"><PageTitle title="Votação não encontrada" back={['/votacoes', 'Todas as votações']} /></div>
   const m = materias.find(m => m.id === v.materia)
   const s = sessoes.find(s => s.id === v.sessao)
   const votos = v.votos.map(([id, valor]) => ({ id, valor, p: vereadores.find(p => p.id === id) })).sort((a,b) => ordenar(a.p?.nome || '', b.p?.nome || ''))
+  const evento = analise.eventos[v.id]
+  const presidencia = s?.presidencia?.map(id => vereadores.find(p => p.id === id)).filter(p => !!p) ?? []
   return <div className="wrap page detail">
-    <PageTitle title={m ? tituloMateria(m) : 'Votação'} description={`${dataBR(v.data)} · ${v.modalidade || 'Modalidade não informada'}`} back={['/votacoes', 'Todas as votações']}>
+    <PageTitle title={m ? tituloMateria(m) : 'Votação'} description={`${dataBR(v.data)} · ${v.modalidade || 'Modalidade não informada'}${v.turno ? ` · ${v.turno}º turno` : ''}`} back={['/votacoes?aba=historico', 'Todas as votações']}>
       <div className="actions">{m && <Link className="text-link" to={`/propostas/${m.id}`}>Consultar matéria</Link>}{s && <Link className="text-link" to={`/sessoes/${s.id}`}>Consultar sessão</Link>}<Fonte href={v.fonte} /></div>
+      {presidencia.length === 1 && <p className="small-note">Presidência cadastrada para a sessão: {nomeProprio(presidencia[0].nome)}.</p>}
     </PageTitle>
-    <section className="detail-section"><h2>Resultado geral</h2><p>{etiqueta(v)}</p><Placar v={v} /></section>
+    <section className="detail-section"><h2>Resultado geral</h2><p>{etiqueta(v)}</p><Placar v={v} />
+      {evento && <p><strong>{classesVoto[evento.classe]}</strong>{evento.motivo && ` · ${evento.motivo}`}</p>}
+      {evento && v.modalidade === 'Nominal' && (evento.classe === 'favoravel' || evento.classe === 'contraria')
+        && <p className="small-note">Unanimidade entre os {evento.classe === 'favoravel' ? v.placar[0] : v.placar[1]} votantes registrados.</p>}
+    </section>
     <section className="detail-section"><h2>Votos individuais</h2>
       {votos.length ? <ul className="plain-list">{votos.map(({ id, valor, p }) => <li key={id}>
         {p ? <Link to={`/vereadores/${p.slug}`}>{nomeProprio(p.nome)}</Link> : <span>Parlamentar sem identificação</span>}
