@@ -19,13 +19,24 @@ function resumo(c: Partial<Record<ClasseVoto, number>>) {
 }
 
 export function DestaqueVotos({ ano, analise }: { ano: string; analise?: Analise }) {
-  const r = resumo(analise?.anos[ano] ?? {})
-  const total = Object.values(analise?.anos[ano] ?? {}).reduce((soma, valor) => soma + valor, 0)
-  return <section className="section voto-destaque">
-    <div><h2>Como a Câmara vota?</h2><p>{ano} · {r.analisaveis} de {total} votações registradas puderam ser analisadas.</p></div>
-    <div><dl><div><dt>Unânimes</dt><dd>{percentual(r.unanimes, r.analisaveis)}</dd></div><div><dt>Não unânimes</dt><dd>{r.divergentes} · {percentual(r.divergentes, r.analisaveis)}</dd></div></dl>
-      {r.analisaveis > 0 && <span className="orc-track" aria-hidden="true"><span style={{ width: `${r.unanimes / r.analisaveis * 100}%` }} /></span>}</div>
-    <Link className="text-link" to={`/votacoes?aba=panorama&ano=${ano}`}>Entender as votações <ArrowUpRight /></Link>
+  const contagem = analise?.anos[ano] ?? {}
+  const r = resumo(contagem)
+  const total = Object.values(contagem).reduce((soma, valor) => soma + valor, 0)
+  return <section className="section voto-destaque" aria-labelledby="titulo-voto-destaque">
+    <div className="voto-destaque-intro">
+      <h2 id="titulo-voto-destaque">Como a Câmara vota?</h2>
+      <p>{ano} · {numeroBR(r.analisaveis)} de {numeroBR(total)} votações registradas puderam ser analisadas.</p>
+      <Link className="button outline" to={`/votacoes?aba=panorama&ano=${ano}`}>Explorar votações <ArrowUpRight aria-hidden="true" /></Link>
+    </div>
+    <div className="voto-destaque-dados">
+      {r.analisaveis > 0 ? <>
+        <dl>
+          <div><dt>Unânimes</dt><dd><strong>{percentual(r.unanimes, r.analisaveis)}</strong><span>{numeroBR(r.unanimes)} {r.unanimes === 1 ? 'votação' : 'votações'}</span></dd></div>
+          <div><dt>Não unânimes</dt><dd><strong>{percentual(r.divergentes, r.analisaveis)}</strong><span>{numeroBR(r.divergentes)} {r.divergentes === 1 ? 'votação' : 'votações'}</span></dd></div>
+        </dl>
+        <div className="voto-destaque-barra" aria-hidden="true"><span style={{ width: `${r.unanimes / r.analisaveis * 100}%` }} /></div>
+      </> : <p>Sem dados suficientes para calcular a unanimidade neste exercício.</p>}
+    </div>
   </section>
 }
 

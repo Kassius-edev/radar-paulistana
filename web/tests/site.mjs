@@ -54,15 +54,29 @@ test('a capa alterna a arrecadação por exercício e conserva os cartões do ma
   for (const largura of tamanhos) {
     await pagina.setViewportSize({ width: largura, height: 1000 })
     await abrir('/', 'Radar Paulistana')
-    const destaque = pagina.getByRole('region', { name: 'Quanto Paulistana já recebeu neste ano?' })
+    const destaque = pagina.getByRole('region', { name: 'Quanto Paulistana arrecadou?' })
     await destaque.getByText(reais(orcamento.periodos[0].receita.realizada), { exact: true }).waitFor()
     assert.equal(await pagina.locator('.person-card').count() > 0, true)
     assert.match(await pagina.locator('.person-card').first().locator('dd').first().textContent(), /sess(ões|ão) \([\d,]+%\)/)
     await verificarLayout('inicio', largura)
-    const anterior = orcamento.periodos.find(p => p.ano < orcamento.periodos[0].ano)
-    await destaque.getByLabel('Exercício').selectOption(String(anterior.ano))
-    await destaque.getByText(reais(anterior.receita.realizada), { exact: true }).waitFor()
-    assert.match(await destaque.getByRole('link', { name: 'Ver orçamento' }).getAttribute('href'), new RegExp(`ano=${anterior.ano}`))
+    const vereadores = pagina.getByRole('region', { name: 'Vereadores', exact: true }).getByLabel('Ano')
+    const anoMandato = await vereadores.inputValue()
+    const anosFinanceiros = [...new Set(orcamento.periodos.map(p => p.ano))]
+      .filter(ano => ano >= orcamento.periodos[0].ano - 5)
+    const seletor = destaque.getByLabel('Exercício')
+    assert.deepEqual(await seletor.locator('option').allTextContents(), anosFinanceiros.map(String))
+    for (const ano of anosFinanceiros.slice(1)) {
+      const periodo = orcamento.periodos.find(p => p.ano === ano)
+      await seletor.selectOption(String(ano))
+      await destaque.getByText(reais(periodo.receita.realizada), { exact: true }).waitFor()
+      await destaque.getByText(periodo.bimestre === 6 ? /Exercício completo/ : /Receita acumulada no exercício/).waitFor()
+      assert.match(await destaque.getByRole('link', { name: 'Ver orçamento' }).getAttribute('href'), new RegExp(`ano=${ano}`))
+      assert.equal(await vereadores.inputValue(), anoMandato)
+    }
+    const votos = pagina.getByRole('region', { name: 'Como a Câmara vota?' })
+    await votos.getByText('Não unânimes', { exact: true }).waitFor()
+    assert.match(await votos.getByRole('link', { name: 'Explorar votações' }).getAttribute('href'), new RegExp(`ano=${anoMandato}`))
+    if (capturas) await votos.screenshot({ path: join(capturas, `destaque-votacoes-${largura}.png`) })
   }
 })
 

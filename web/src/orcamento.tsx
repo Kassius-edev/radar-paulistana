@@ -30,17 +30,18 @@ export function DestaqueOrcamento() {
   const { dados: meta } = useMetadata()
   const [ano, setAno] = useState('')
   const periodos = e.dados?.orcamento.periodos ?? []
-  const anos = [...new Set(periodos.map(p => p.ano))]
-  const p = periodos.find(p => String(p.ano) === ano) ?? periodos[0]
+  const maisRecente = periodos[0]
+  const anos = maisRecente ? [...new Set(periodos.map(p => p.ano))].filter(a => a >= maisRecente.ano - 5) : []
+  const p = anos.includes(Number(ano)) ? periodos.find(p => String(p.ano) === ano) : maisRecente
   const detalhe = p ? `${rota}?ano=${p.ano}` : rota
   return <section className="orc-destaque" aria-labelledby="orc-destaque">
     <div className="orc-hero">
-      <div className="orc-hero-top"><h2 id="orc-destaque">Quanto Paulistana já recebeu neste ano?</h2>
+      <div className="orc-hero-top"><h2 id="orc-destaque">Quanto Paulistana arrecadou?</h2>
         {p && <label>Exercício<select value={p.ano} onChange={ev => setAno(ev.target.value)}>{anos.map(a => <option key={a}>{a}</option>)}</select></label>}
       </div>
       {p ? <>
         <strong className="orc-amount">{reais(p.receita.realizada)}</strong>
-        <p>{recorte(p)} · Receitas arrecadadas pelo município</p>
+        <p>{recorte(p)} · {p.bimestre === 6 ? 'Exercício completo' : 'Receita acumulada no exercício'}</p>
         <div className="orc-hero-rule"><strong>{p.receita.previsao > 0 ? pct.format(p.receita.realizada / p.receita.previsao) : 'Sem previsão'}</strong><span> da previsão atualizada de {reais(p.receita.previsao)}</span></div>
         {p.receita.previsao > 0 && <span className="orc-track orc-progresso" aria-hidden="true"><span style={{ width: `${Math.max(0, Math.min(100, p.receita.realizada / p.receita.previsao * 100))}%` }} /></span>}
         <p className="orc-pagas">Despesas pagas no período <strong>{reais(p.despesa.paga)}</strong></p>

@@ -124,6 +124,7 @@ class TestOrcamento(unittest.TestCase):
         chaves = [(p["ano"], p["bimestre"]) for p in orcamento["periodos"]]
         self.assertEqual(chaves, sorted(set(chaves), reverse=True))
         self.assertTrue({(2025, 5), (2026, 5)} <= set(chaves))
+        self.assertTrue({(ano, 6) for ano in range(2021, 2026)} <= set(chaves))
         self.assertEqual(date.fromisoformat(anual["fim"]), date(2025, 12, 31))
 
     def test_paginacao_ignora_link_de_outro_host(self):

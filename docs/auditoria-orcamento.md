@@ -2,7 +2,17 @@
 
 ## Cobertura conferida em 14 de dezembro de 2026
 
-O ente é Paulistana, PI, código IBGE **2207801**. O SICONFI publicou os seis bimestres de 2025 e os cinco primeiros de 2026. A variante de 2025 no Tesouro é RREO. A de 2026 retornou em **RREO Simplificado**. A consulta exclusiva à primeira variante retornou vazia para 2026. O coletor testa as duas modalidades e confere município, exercício, bimestre e demonstrativo em cada página. [IBGE](https://www.ibge.gov.br/cidades-e-estados?c=2207801) · [API de dados abertos do SICONFI](https://apidatalake.tesouro.gov.br/docs/siconfi/)
+O ente é Paulistana, PI, código IBGE **2207801**. A série publicada vai do fechamento de 2021 ao quinto bimestre de 2026. Ela inclui o sexto bimestre de 2021 a 2024, os seis bimestres de 2025 e os cinco primeiros de 2026. Os fechamentos de 2022 a 2025 vêm do **RREO**. Em 2021 e 2026, os dados consultados vieram do **RREO Simplificado**. O coletor testa as duas modalidades e confere município, exercício, bimestre e demonstrativo em cada página. [IBGE](https://www.ibge.gov.br/cidades-e-estados?c=2207801) · [API de dados abertos do SICONFI](https://apidatalake.tesouro.gov.br/docs/siconfi/)
+
+| Exercício encerrado | Receita realizada sem operações intraorçamentárias |
+| --- | ---: |
+| 2021 | R$ 74.562.061,08 |
+| 2022 | R$ 85.641.460,93 |
+| 2023 | R$ 96.855.849,91 |
+| 2024 | R$ 138.079.969,64 |
+| 2025 | R$ 141.653.643,10 |
+
+O destaque da página inicial oferece o exercício disponível mais recente e os cinco anteriores com dados validados. Para cada ano, usa o último acumulado publicado no SICONFI.
 
 | Campo comparável | Janeiro a outubro de 2025 | Janeiro a outubro de 2026 |
 | --- | ---: | ---: |
