@@ -115,6 +115,14 @@ export function useMetadata() {
 }
 
 type Execucao = { run_started_at: string; updated_at: string; conclusion: string | null }
+export function useUltimaVerificacao() {
+  return useRequisicao(async () => {
+    const r = await fetch('https://api.github.com/repos/Kassius-edev/radar-paulistana/actions/workflows/atualizar-dados.yml/runs?per_page=1&status=completed', { signal: AbortSignal.timeout(5000) })
+    if (!r.ok) throw Error(`HTTP ${r.status}`)
+    const corpo: { workflow_runs: Execucao[] } = await r.json()
+    return corpo.workflow_runs[0] ?? null
+  }, 'ultima-verificacao')
+}
 export function useHistoricoAtualizacao() {
   return useRequisicao(async () => {
     const endereco = 'https://api.github.com/repos/Kassius-edev/radar-paulistana/actions/workflows/atualizar-dados.yml/runs?per_page=1'

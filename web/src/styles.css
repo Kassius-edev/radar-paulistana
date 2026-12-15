@@ -18,6 +18,7 @@
   font-synthesis: none;
   text-size-adjust: 100%;
 }
+.home-atualizacao { display: flex; flex-wrap: wrap; gap: 2px 18px; margin-bottom: 10px; color: var(--color-muted); font-size: .8rem; }
 .orc-destaque { display: grid; grid-template-columns: minmax(0, 1.13fr) minmax(0, 1fr); border-top: 3px solid var(--color-accent); }
 .orc-hero { padding: clamp(21px, 3vw, 38px); background: var(--color-primary); color: var(--color-background); }
 .orc-hero h2, .orc-hero .text-link { color: inherit; }

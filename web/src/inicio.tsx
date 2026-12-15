@@ -3,17 +3,21 @@ import { ArrowUpRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import {
   atual, dataBR, normalizar, numeroBR,
-  sessaoNoMandato, temPresenca, useDados, useMetadata,
+  sessaoNoMandato, temPresenca, useDados, useMetadata, useUltimaVerificacao,
 } from './dados'
 import { BuscaTerritorial, Estado, LinhaMateria, PessoaCard, SectionTitle } from './ui'
 import { DestaqueVotos } from './analise-votos'
 import { DestaqueOrcamento } from './orcamento'
 
 const percentualPresenca = new Intl.NumberFormat('pt-BR', { style: 'percent', maximumFractionDigits: 1 })
+const dataHora = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short', timeZone: 'America/Fortaleza' })
 
 export function Inicio() {
   const estado = useDados('panorama', 'vereadores', 'legislaturas', 'autores', 'materias', 'sessoes')
   const { dados: meta } = useMetadata()
+  const verificacao = useUltimaVerificacao()
+  const atualizado = [meta?.orcamento?.publicado, meta?.legislativo?.publicado, meta?.financeiro?.publicado]
+    .filter((data): data is string => !!data).sort().at(-1)
   const { dados: dadosAnalise } = useDados('analise')
   const [ano, setAno] = useState('')
   if (!estado.dados) return <Estado {...estado} />
@@ -39,6 +43,12 @@ export function Inicio() {
   const lista = (url: string) => `${url}${url.includes('?') ? '&' : '?'}ano=${exercicio}`
   return <div className="wrap home">
     <header className="home-title"><h1>Radar Paulistana</h1></header>
+    <div className="home-atualizacao">
+      {atualizado && <span>Dados atualizados em <time dateTime={atualizado}>{dataBR(atualizado)}</time></span>}
+      <span>Verificação diária de novos dados{verificacao.dados
+        ? <> · última execução em <time dateTime={verificacao.dados.updated_at}>{dataHora.format(new Date(verificacao.dados.updated_at))}</time>{verificacao.dados.conclusion !== 'success' && ' (com falha ou interrupção)'}</>
+        : verificacao.erro || verificacao.dados === null ? ' · histórico indisponível' : ' · consultando histórico…'}</span>
+    </div>
     <DestaqueOrcamento />
     <section className="section representatives" aria-label="Vereadores">
       <div className="panel-heading">
