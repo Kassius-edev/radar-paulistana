@@ -49,6 +49,8 @@ export function PanoramaVotos({ votos, historico, analise }: { votos: Votacao[];
   const c = contagem(votos)
   const r = resumo(c)
   const anos = [...new Set(historico.flatMap(v => v.data ? [v.data.slice(0, 4)] : []))].sort().reverse()
+  const primeiroAno = Object.keys(analise.anos).sort()[0]
+  const ultimoAnoSemDados = Number(primeiroAno) - 1
   return <>
     <section className="observatorio-resumo" aria-labelledby="resumo-votacoes">
       <div className="observatorio-taxa"><h2 id="resumo-votacoes">Unanimidade registrada</h2><strong>{percentual(r.unanimes, r.analisaveis)}</strong><p>{quantidade(r.unanimes, r.analisaveis)}</p>
@@ -72,7 +74,9 @@ export function PanoramaVotos({ votos, historico, analise }: { votos: Votacao[];
           const eventos = historico.filter(v => v.data?.startsWith(ano))
           const anual = resumo(contagem(eventos))
           return <tr key={ano}><th scope="row"><Link to={`?aba=panorama&ano=${ano}`}>{ano}</Link></th><td>{eventos.length}</td><td>{anual.unanimes}</td><td>{anual.divergentes}</td><td>{anual.analisaveis}</td><td>{eventos.length - anual.analisaveis}</td><td>{percentual(anual.unanimes, anual.analisaveis)}</td></tr>
-        })}</tbody></table></div> : <p className="notice">Sem dados para este recorte.</p>}
+        })}</tbody>
+        {ultimoAnoSemDados >= 1997 && <tfoot><tr><th scope="row">{ultimoAnoSemDados === 1997 ? '1997' : `1997–${ultimoAnoSemDados}`}</th><td colSpan={6}>Sem registros de votação disponíveis no acervo consultado.</td></tr></tfoot>}
+      </table></div> : <p className="notice">Sem dados para este recorte.</p>}
     </section>
   </>
 }
